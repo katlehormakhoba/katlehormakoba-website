@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>21 Card Trick</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2933 0, #030712 55%);
+      color: #f9fafb;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 18px;
+      padding: 24px 24px 20px;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      color: #bbf7d0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .round-info {
+      font-size: 0.85rem;
+      color: #e5e7eb;
+      margin-bottom: 12px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .column {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .column-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+    }
+
+    .column-number {
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.16);
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid rgba(59, 130, 246, 0.7);
+      color: #bfdbfe;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card {
+      position: relative;
+      background: radial-gradient(circle at top, #ffffff 0, #f3f4f6 55%, #e5e7eb 100%);
+      border-radius: 10px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 8px 14px rgba(15, 23, 42, 0.55),
+        inset 0 0 0 1px rgba(148, 163, 184, 0.8);
+      overflow: hidden;
+    }
+
+    /* “Picture” decoration on the card */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(236, 72, 153, 0.05)),
+        repeating-linear-gradient(
+          135deg,
+          rgba(15, 23, 42, 0.08) 0,
+          rgba(15, 23, 42, 0.08) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      mix-blend-mode: multiply;
+    }
+
+    .card-number {
+      position: relative;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #111827;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(31, 41, 55, 0.9);
+      color: #e5e7eb;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background 0.12s ease-out;
+    }
+
+    button span.badge-small {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.95);
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border-color: rgba(59, 130, 246, 0.95);
+      color: #eff6ff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.65);
+    }
+
+    button.secondary {
+      background: rgba(31, 41, 55, 0.85);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .result {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      color: #bbf7d0;
+      font-size: 0.95rem;
+    }
+
+    .result strong {
+      font-size: 1.1rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .columns {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        height: 60px;
+      }
+
+      .app {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div>
+        <div class="title">21 Card Trick</div>
+        <div class="subtitle">
+          Pick a card in your head, remember it, and just tell me which column it’s in.
+        </div>
+      </div>
+      <div class="badge">Interactive demo</div>
+    </div>
+
+    <div class="round-info" id="roundInfo"></div>
+    <div class="hint" id="hint"></div>
+
+    <div class="columns" id="columns"></div>
+
+    <div class="actions">
+      <div class="btn-group" id="columnButtons">
+        <!-- Column buttons injected via JS -->
+      </div>
+
+      <button class="secondary" id="restartBtn">
+        🔁 Restart
+      </button>
+    </div>
+
+    <div class="result hidden" id="resultBox"></div>
+  </div>
+
+  <script>
+    // ---------- Core data ----------
+    let deck = [];
+    const TOTAL_CARDS = 21;
+    const ROUNDS = 3;
+    let currentRound = 0;
+    let gameFinished = false;
+
+    const columnsContainer = document.getElementById("columns");
+    const columnButtonsContainer = document.getElementById("columnButtons");
+    const roundInfoEl = document.getElementById("roundInfo");
+    const hintEl = document.getElementById("hint");
+    const resultBox = document.getElementById("resultBox");
+    const restartBtn = document.getElementById("restartBtn");
+
+    // ---------- Utility ----------
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function createInitialDeck() {
+      deck = [];
+      for (let i = 1; i <= TOTAL_CARDS; i++) {
+        deck.push(i); // same as your Python numbers list 1..21
+      }
+      shuffle(deck);
+    }
+
+    function splitIntoColumns() {
+      const col1 = [];
+      const col2 = [];
+      const col3 = [];
+      for (let i = 0; i < TOTAL_CARDS; i += 3) {
+        col1.push(deck[i]);
+        col2.push(deck[i + 1]);
+        col3.push(deck[i + 2]);
+      }
+      return [col1, col2, col3];
+    }
+
+    function renderColumns() {
+      const [col1, col2, col3] = splitIntoColumns();
+      const cols = [col1, col2, col3];
+      columnsContainer.innerHTML = "";
+
+      cols.forEach((col, index) => {
+        const colDiv = document.createElement("div");
+        colDiv.className = "column";
+
+        const header = document.createElement("div");
+        header.className = "column-header";
+
+        const title = document.createElement("div");
+        title.className = "column-title";
+        title.textContent = `Column ${index + 1}`;
+
+        const badge = document.createElement("div");
+        badge.className = "column-number";
+        badge.textContent = index + 1;
+
+        header.appendChild(title);
+        header.appendChild(badge);
+
+        const cardsContainer = document.createElement("div");
+        cardsContainer.className = "cards";
+
+        col.forEach(num => {
+          const cardDiv = document.createElement("div");
+          cardDiv.className = "card";
+
+          const label = document.createElement("div");
+          label.className = "card-number";
+          label.textContent = num; // This is the "picture" label; you can swap with suit/rank later
+
+          cardDiv.appendChild(label);
+          cardsContainer.appendChild(cardDiv);
+        });
+
+        colDiv.appendChild(header);
+        colDiv.appendChild(cardsContainer);
+        columnsContainer.appendChild(colDiv);
+      });
+    }
+
+    function renderColumnButtons() {
+      columnButtonsContainer.innerHTML = "";
+      if (gameFinished) return;
+
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.createElement("button");
+        btn.className = "primary";
+        btn.innerHTML = `<span>My card is in column ${i}</span>`;
+        btn.addEventListener("click", () => handleColumnSelection(i));
+        columnButtonsContainer.appendChild(btn);
+      }
+    }
+
+    // This matches your Python sort_arrays logic:
+    // If selected = 1 -> deck = col2 + col1 + col3  (col1 in the middle)
+    // If selected = 2 -> deck = col1 + col2 + col3  (col2 already middle)
+    // If selected = 3 -> deck = col1 + col3 + col2  (col3 in the middle)
+    function rebuildDeck(selectedColumn) {
+      const [col1, col2, col3] = splitIntoColumns();
+      let newDeck;
+      if (selectedColumn === 1) {
+        newDeck = col2.concat(col1, col3);
+      } else if (selectedColumn === 2) {
+        newDeck = col1.concat(col2, col3);
+      } else if (selectedColumn === 3) {
+        newDeck = col1.concat(col3, col2);
+      } else {
+        return;
+      }
+      deck = newDeck;
+    }
+
+    function handleColumnSelection(columnIndex) {
+      if (gameFinished) return;
+
+      rebuildDeck(columnIndex);
+      currentRound++;
+
+      if (currentRound < ROUNDS) {
+        updateRoundText();
+        renderColumns();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      gameFinished = true;
+      columnButtonsContainer.innerHTML = "";
+
+      const chosenCard = deck[10]; // numbers[10] in Python (0-based index)
+      roundInfoEl.textContent = "Done!";
+      hintEl.textContent =
+        "If you did everything correctly, this should be the card you picked at the start.";
+
+      resultBox.classList.remove("hidden");
+      resultBox.innerHTML = `
+        🎩 Magic time: your card is
+        <strong>${chosenCard}</strong>.
+        <br /><span style="font-size:0.85rem; opacity:0.9;">
+          Try it again with a different card — I’ll still find it.
+        </span>
+      `;
+    }
+
+    function updateRoundText() {
+      if (gameFinished) return;
+
+      const roundNumber = currentRound + 1;
+      roundInfoEl.textContent = `Round ${roundNumber} of ${ROUNDS}`;
+      if (roundNumber === 1) {
+        hintEl.textContent =
+          "Step 1: Choose any card in your head. Don’t click the card, just remember its number and only tell me which column it’s in.";
+      } else {
+        hintEl.textContent =
+          "Again: just say which column your chosen card is in now. Don’t lose track of it!";
+      }
+    }
+
+    function restartGame() {
+      gameFinished = false;
+      currentRound = 0;
+      resultBox.classList.add("hidden");
+      resultBox.textContent = "";
+      createInitialDeck();
+      updateRoundText();
+      renderColumns();
+      renderColumnButtons();
+    }
+
+    restartBtn.addEventListener("click", restartGame);
+
+    // ---------- Init ----------
+    restartGame();
+  </script>
+</body>
+</html>
